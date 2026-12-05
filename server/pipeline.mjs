@@ -208,7 +208,7 @@ async function collectOne(job, rawName) {
   }
 
   const domain = asDomain(rawName);
-  let enscanAssets = null, webResult = null;
+  let enscanAssets = null, webResult = null, webError = '';
 
   /* ---------- 渠道一：ENScan_GO（开源免费，拿备案域名 / 公众号 / APP） ---------- */
   if (opt.useEnscan && !domain) {
@@ -237,6 +237,7 @@ async function collectOne(job, rawName) {
         job.webPages += r.pagesRead;
         log('info', `官网：${r.pagesRead} 页 · ${r.phones.length} 电话 / ${r.emails.length} 邮箱`);
       } else {
+        webError = r.error;
         log('warn', `官网爬取失败：${r.error}`);
       }
     }
@@ -245,7 +246,8 @@ async function collectOne(job, rawName) {
   // 高德只给了地址没给电话时，也保留这条线索（至少有地址可上门/查证），不当空结果丢弃
   const hasSeed = Boolean(seed && (seed.phones.length || seed.emails.length || seed.website || seed.rawAddress));
   if (!webResult && !enscanAssets && !hasSeed) {
-    throw new LeadError('所有数据源均未取得结果', 'EMPTY');
+    // 名单里填的是域名、只是官网没打开：直接说官网的问题，比「所有数据源均未取得结果」好懂
+    throw new LeadError(webError ? `官网爬取失败：${webError}` : '所有数据源均未取得结果', 'EMPTY');
   }
 
   /* ---------- 融合 + 评分 ---------- */

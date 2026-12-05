@@ -6,7 +6,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const BD_TAGS = ['商务拓展', '合作洽谈', '招商加盟', '销售商机'];
 const SRC = { web: '官网', enscan: 'ENScan', amap: '高德' };
 // 「填入示例」用的几个官网域名（都能直接爬到联系方式，换成你自己的目标客户即可）
-const DEMO_DOMAINS = ['dji.com', 'byd.com', 'anker.com', 'lenovo.com.cn'];
+const DEMO_DOMAINS = ['huawei.com', 'dji.com', 'byd.com', 'oppo.com'];
 // 存进 localStorage / 发给服务端的高德种子：只留采集要用的字段
 const seedOut = c => ({ name: c.name, phones: c.phones, emails: c.emails ?? [], website: c.website ?? '',
   rawAddress: c.rawAddress, district: c.district });
