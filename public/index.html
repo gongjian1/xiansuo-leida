@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070a14">
+<title>企业商务线索雷达</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="aurora"><span></span><span></span><span></span></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="4" fill="currentColor"/>
+        <circle cx="16" cy="16" r="9.5" stroke="currentColor" stroke-width="1.6" opacity=".55"/>
+        <circle cx="16" cy="16" r="14.5" stroke="currentColor" stroke-width="1.2" opacity=".28"/>
+        <path d="M16 16 L28 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="brand-txt">
+      <h1>企业商务线索雷达</h1>
+      <p>免费开源 · 自动定位企业商务合作联系人</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <a class="btn ghost sm" href="https://github.com/gongjian1/xiansuo-leida" target="_blank" rel="noopener noreferrer" title="源码和使用说明">开源地址</a>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ============ 左侧：任务配置 ============ -->
+  <aside class="panel side">
+    <div class="sect discover">
+      <div class="sect-head">
+        <h2>① 发现企业 <span class="cost free">高德·免费</span></h2>
+        <span class="counter" id="amapState"></span>
+      </div>
+      <div class="drow">
+        <input id="dKeyword" placeholder="行业关键词，如 跨境电商" aria-label="行业关键词" maxlength="40" autocomplete="off">
+        <input id="dCity" placeholder="城市" value="深圳" aria-label="城市" maxlength="30" autocomplete="off">
+      </div>
+      <div class="citychips" id="cityChips"></div>
+      <label class="chk2"><input type="checkbox" id="dCompany" checked> 只要「公司企业」类目</label>
+      <label class="chk2"><input type="checkbox" id="dByDist" checked> 逐区扫描（更全，调用翻倍）</label>
+      <button class="btn ghost" id="btnDiscover">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        发现企业
+      </button>
+    </div>
+
+    <div class="sect">
+      <div class="sect-head">
+        <h2>② 目标企业</h2>
+        <span class="counter" id="nameCount">0 家</span>
+      </div>
+      <textarea id="names" spellcheck="false"
+        placeholder="每行一家：官网域名，或从上面「发现企业」送进来的企业名&#10;&#10;anker.com&#10;www.example.cn&#10;&#10;只有公司名、没有域名的，要开 ENScan 查备案域名才能爬官网"></textarea>
+      <div class="row gap">
+        <label class="btn ghost sm file">
+          导入文件
+          <input type="file" id="file" accept=".txt,.csv" hidden>
+        </label>
+        <button class="btn ghost sm" id="btnDemo">填入示例</button>
+        <button class="btn ghost sm" id="btnClear">清空</button>
+      </div>
+    </div>
+
+    <div class="sect">
+      <div class="sect-head"><h2>数据源</h2></div>
+
+      <label class="opt src">
+        <input type="checkbox" id="srcWeb" checked>
+        <span class="sw"></span>
+        <div><b>官网爬取 <span class="cost free">完全免费</span></b>
+          <small>抓「联系我们 / 商务合作 / 招商加盟」页</small></div>
+      </label>
+
+      <label class="opt src">
+        <input type="checkbox" id="srcEnscan">
+        <span class="sw"></span>
+        <div><b>ENScan_GO <span class="cost free">开源免费</span></b>
+          <small>ICP 域名 / 公众号 / APP / 小程序</small>
+          <small class="srcstate" id="enscanState">检测中…</small></div>
+      </label>
+
+      <div class="slider-row" id="webPagesRow" hidden>
+        <div class="slider-label"><span>官网每站抓取页数</span><b id="webPagesVal">4</b></div>
+        <input type="range" id="webPages" min="1" max="8" value="4">
+        <small class="hint">遵守 robots.txt，每页间隔 400ms</small>
+      </div>
+    </div>
+
+    <div class="sect">
+      <div class="sect-head"><h2>采集设置</h2></div>
+
+      <label class="opt">
+        <input type="checkbox" id="optCache" checked>
+        <span class="sw"></span>
+        <div><b>启用本地缓存</b><small>25 天内采过的企业直接用上次结果</small></div>
+      </label>
+
+      <div class="slider-row">
+        <div class="slider-label"><span>并发数</span><b id="concVal">3</b></div>
+        <input type="range" id="conc" min="1" max="6" value="3">
+        <small class="hint">并发越高越快，但对方网站更容易限速</small>
+      </div>
+    </div>
+
+    <!-- 名单概况 + 开始按钮：固定在左栏底部，不用把整列滚到底才能点开始 -->
+    <div class="side-foot">
+      <div class="sect estimate">
+        <div class="est-line"><span>带高德电话 / 地址</span><b id="estSeeds">0 家</b></div>
+        <div class="est-line"><span>填的是官网域名</span><b id="estDomains">0 家</b></div>
+        <div class="est-line"><span>费用</span><b class="free">全部免费</b></div>
+      </div>
+      <button class="btn primary lg" id="btnStart">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 3.5v17l14-8.5z" fill="currentColor"/></svg>
+        开始采集
+      </button>
+      <button class="btn danger lg" id="btnStop" hidden>停止采集</button>
+    </div>
+  </aside>
+
+  <!-- ============ 右侧：结果区 ============ -->
+  <section class="main">
+
+    <div class="stats" id="stats">
+      <div class="stat"><label>已处理</label><b id="sDone">0<em>/0</em></b><div class="bar"><i id="sBar"></i></div></div>
+      <div class="stat"><label>成功企业</label><b id="sOk" class="c-ok">0</b></div>
+      <div class="stat"><label>有效电话</label><b id="sPhone" class="c-cy">0</b></div>
+      <div class="stat"><label>商务邮箱</label><b id="sMail" class="c-vi">0</b></div>
+      <div class="stat"><label>多源验证</label><b id="sCross" class="c-ok">0</b></div>
+      <div class="stat"><label>官网页数</label><b id="sPages" class="c-dim">0</b></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="table">线索表 <span class="pill" id="pillTable">0</span></button>
+      <button class="tab" data-tab="discover">发现结果 <span class="pill" id="pillDiscover">0</span></button>
+      <button class="tab" data-tab="log">运行日志</button>
+      <button class="tab" data-tab="history">历史任务</button>
+      <div class="tabs-right">
+        <div class="filterbox">
+          <input id="search" placeholder="搜索企业 / 电话 / 邮箱…" aria-label="搜索线索">
+        </div>
+        <select id="fSort" aria-label="排序方式">
+          <option value="score">按线索评分</option>
+          <option value="name">按企业名称</option>
+          <option value="time">按采集时间</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="fBd"> 仅含商务邮箱</label>
+        <div class="exports">
+          <button class="btn ghost sm" data-exp="xlsx">Excel</button>
+          <button class="btn ghost sm" data-exp="csv">CSV</button>
+          <button class="btn ghost sm" data-exp="json">JSON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 线索表 -->
+    <div class="pane active" id="pane-table">
+      <div class="empty" id="empty">
+        <div class="empty-ico">📡</div>
+        <h3>还没有线索</h3>
+        <p>先用左上角「发现企业」找名单，或在左侧填入官网域名，再点「开始采集」</p>
+      </div>
+      <div class="tablewrap" id="tablewrap" hidden>
+        <table id="tbl">
+          <thead><tr>
+            <th class="w-star">评分</th><th>企业</th><th>首选电话</th>
+            <th>商务邮箱</th><th>地址</th><th class="w-act"></th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 发现结果 -->
+    <div class="pane" id="pane-discover">
+      <div class="empty" id="dEmpty">
+        <div class="empty-ico">🔍</div><h3>还没有发现结果</h3>
+        <p>在左侧填入行业关键词和城市，点击「发现企业」</p>
+      </div>
+      <div class="dbar" id="dBar" hidden>
+        <div class="dstats" id="dStats"></div>
+        <div class="dactions">
+          <label class="chk"><input type="checkbox" id="dOnlyPhone"> 仅看有电话</label>
+          <label class="chk"><input type="checkbox" id="dOnlyFull"> 仅看完整企业名</label>
+          <button class="btn ghost sm" id="dSelAll">全选</button>
+          <button class="btn ghost sm" id="dExport">导出名单</button>
+          <button class="btn primary sm" id="dSend">送入采集 →</button>
+        </div>
+      </div>
+      <div class="tablewrap" id="dWrap" hidden>
+        <table><thead><tr>
+          <th class="w-chk"><input type="checkbox" id="dCheckAll"></th>
+          <th>企业名称</th><th>电话</th><th>区域</th><th>地址</th>
+        </tr></thead><tbody id="dBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- 日志 -->
+    <div class="pane" id="pane-log">
+      <div class="logwrap"><div id="log" class="log"></div></div>
+    </div>
+
+    <!-- 历史任务 -->
+    <div class="pane" id="pane-history">
+      <div class="empty" id="hEmpty" hidden>
+        <div class="empty-ico">🗂️</div><h3>还没有历史任务</h3>
+        <p>完成一次采集后，会出现在这里，随时可以打开查看、重新导出</p>
+      </div>
+      <div class="tablewrap" id="hWrap" hidden>
+        <table><thead><tr>
+          <th>时间</th><th>任务内容</th><th>状态</th><th>企业</th><th>成功 / 失败</th>
+          <th>电话</th><th>商务邮箱</th><th>官网页数</th><th></th>
+        </tr></thead><tbody id="hBody"></tbody></table>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<!-- 详情抽屉 -->
+<div class="drawer-mask" id="mask"></div>
+<aside class="drawer" id="drawer"><div id="drawerBody"></div></aside>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;background:#070a14;color:#e8edfb;z-index:99;padding:24px;text-align:center">需要开启浏览器的 JavaScript 才能使用「企业商务线索雷达」。</p></noscript>
+
+<script src="/app.js"></script>
+</body>
+</html>

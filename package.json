@@ -1,0 +1,18 @@
+{
+  "name": "xiansuo-leida",
+  "version": "1.0.0",
+  "description": "企业商务线索雷达：按行业+城市找企业名单，补全商务电话和邮箱，打分排序，一键导出 Excel。全部数据源免费。",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "node server/index.mjs"
+  },
+  "engines": {
+    "node": ">=20.18"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "exceljs": "^4.4.0",
+    "iconv-lite": "^0.7.3"
+  }
+}

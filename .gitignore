@@ -1,0 +1,21 @@
+# 运行时数据：采集结果、缓存都在 data/ 里，里面是客户名单，绝不能上传
+data/
+*.xlsx
+*.csv
+
+# 密钥
+.env
+*.env
+
+# ENScan 程序和它的配置（配置里有你的 Cookie）
+bin/*
+!bin/README.md
+
+# 依赖 / 编辑器 / 系统文件
+node_modules/
+.claude/
+.vscode/
+.idea/
+.DS_Store
+._*
+Thumbs.db
